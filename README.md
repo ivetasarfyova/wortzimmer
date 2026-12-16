@@ -60,6 +60,15 @@ process, open the URL in that message or stop the original server with
 Use `npm test` to check the vocabulary, `npm run build` to build the static site
 in `dist`, and `npm run preview` to serve that build locally.
 
+## GitHub Pages
+
+Each push to `main` runs the [Pages workflow](.github/workflows/pages.yml).
+It tests the app, builds it with `npm run build -- --base=/wortzimmer/`, and
+publishes only `dist` to [Wortzimmer](https://ivetasarfyova.github.io/wortzimmer/).
+Keep **Settings → Pages → Source** set to **GitHub Actions**. Publishing the
+repository root skips Vite's processing of Three.js, fonts, and audio paths.
+The generated `dist` folder does not need to be committed.
+
 ## Explore
 
 - Drag to rotate, scroll or pinch to zoom, or use the view controls. The nearest
