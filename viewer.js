@@ -1,7 +1,5 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { buildRoom } from './room.js'
-import { words } from './words.js'
 
 function light(scene) {
   const sun = new T.DirectionalLight(0xfff2dc, 2.12)
@@ -61,6 +59,7 @@ function visible(object) {
 
 function anchor(object) {
   const { name } = object
+  if (object.userData.pin) return object.localToWorld(new T.Vector3(...object.userData.pin))
   if (name === 'floor') return new T.Vector3(-1, 0, 2.46)
   if (name === 'wall') return object.localToWorld(new T.Vector3(-1.69, 1.51, 0.08))
   if (name === 'rug') return new T.Vector3(0.254, 0.05, 1.86)
@@ -87,9 +86,8 @@ export function createViewer(onSelect) {
   sun.shadow.radius = 4
   sun.shadow.normalBias = 0.012
   Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 0.5, far: 18 })
-  const { root, walls, objects } = buildRoom()
-  scene.add(root)
-  root.updateMatrixWorld()
+  const models = new Map()
+  let room, root, walls, objects, highlights, orient
   const camera = new T.OrthographicCamera(-4, 4, 4, -4, 0.1, 60)
   const controls = new OrbitControls(camera, canvas)
   controls.target.set(0, 1.36, 0)
@@ -114,8 +112,8 @@ export function createViewer(onSelect) {
   function makePin(object) {
     const button = document.createElement('button')
     button.className = 'pin'
-    button.ariaLabel = words[object.name].de
-    button.lang = 'de'
+    button.ariaLabel = room.words[object.name][room.lang]
+    button.lang = room.lang
     button.onclick = () => onSelect(object.name, object)
     button.onmouseenter = () => {
       if (!button.classList.contains('selected')) button.replaceChildren(label(object))
@@ -130,11 +128,9 @@ export function createViewer(onSelect) {
   }
   function label(object) {
     const span = document.createElement('span')
-    span.textContent = words[object.name].de
+    span.textContent = room.words[object.name][room.lang]
     return span
   }
-  const highlights = ['sofa', 'picture', 'window', 'armchair', 'table', 'vase', 'chair', 'desk', 'door']
-  for (const key of highlights) makePin(objects.get(key))
   let selected
 
   function render() {
@@ -170,7 +166,6 @@ export function createViewer(onSelect) {
     camera.updateProjectionMatrix()
     render()
   }
-  resize()
   new ResizeObserver(resize).observe(canvas)
   controls.addEventListener('change', render)
   document.querySelector('.toolbar').onclick = event => {
@@ -217,12 +212,28 @@ export function createViewer(onSelect) {
     canvas.style.cursor = object ? 'pointer' : 'grab'
     tooltip.hidden = !object || object === selected
     if (tooltip.hidden) return
-    tooltip.textContent = words[object.name].de
+    tooltip.textContent = room.words[object.name][room.lang]
     tooltip.style.left = `${event.offsetX}px`
     tooltip.style.top = `${event.offsetY}px`
   })
 
   return {
+    showRoom(next) {
+      if (!models.has(next)) models.set(next, next.build())
+      if (root) scene.remove(root)
+      room = next
+      ;({ root, walls, objects, highlights, orient } = models.get(room))
+      scene.add(root)
+      root.updateMatrixWorld()
+      sun.shadow.needsUpdate = true
+      selected = down = null
+      tooltip.hidden = true
+      tooltip.lang = room.lang
+      document.querySelector('#pins').replaceChildren()
+      pins.clear()
+      for (const key of highlights) makePin(objects.get(key))
+      resize()
+    },
     select(key, clicked) {
       const object = clicked ?? objects.get(key)
       if (selected) {
@@ -240,11 +251,7 @@ export function createViewer(onSelect) {
       pin.replaceChildren(label(object))
       if (!clicked) {
         controls.reset()
-        if (key === 'door') controls.rotateLeft(Math.PI)
-        if (['monitor', 'laptop', 'mouse', 'cup', 'desk', 'shelf', 'vase', 'flower', 'lamp'].includes(key)) {
-          controls.rotateLeft(Math.PI / 3)
-        }
-        if (key === 'radiator') controls.rotateUp(0.59)
+        orient(controls, key)
       }
       thumbnail(renderer, object)
       render()

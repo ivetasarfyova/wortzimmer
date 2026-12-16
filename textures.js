@@ -1,6 +1,6 @@
 import { CanvasTexture, SRGBColorSpace } from 'three'
 
-function paint(draw, size = 512) {
+export function paint(draw, size = 512) {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size
   draw(canvas.getContext('2d'), size)

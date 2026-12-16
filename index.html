@@ -4,13 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f8f8f2">
-    <title>Wortzimmer · Learn German in 3D</title>
+    <title>Wortzimmer · Learn German and Slovak in 3D</title>
     <link rel="icon" href="./mark.svg">
     <link rel="stylesheet" href="./style.css">
   </head>
   <body>
     <header>
       <div class="brand"><img src="./mark.svg" width="36" alt="">Wortzimmer</div>
+      <nav aria-label="Choose a room">
+        <button data-room="home" aria-pressed="true"><span lang="de">Das Wohnzimmer</span><small>German → English</small></button>
+        <button data-room="oma" aria-pressed="false"><span lang="de">Omas Wohnzimmer</span><small>Slovak → German</small></button>
+      </nav>
       <div class="progress">
         <span id="count"></span>
         <progress aria-label="Words explored"></progress>
@@ -52,12 +56,14 @@
             <div class="preview"><canvas id="thumbnail" width="480" height="300"></canvas></div>
             <div class="translation" aria-live="polite">
               <h2 id="word" lang="de"></h2>
-              <p id="english"></p>
+              <p id="meaning"></p>
             </div>
             <button id="speak" data-icon="sound" aria-label="Hear German pronunciation"></button>
           </div>
+          <audio id="pronunciation" preload="none" lang="de"></audio>
           <p id="audioError" role="status" hidden></p>
           <button id="details" aria-expanded="false" aria-controls="examples" data-icon="down"><span>More details</span></button>
+          <button id="openMap" data-icon="map" aria-haspopup="dialog" aria-controls="synonymMap">Synonym map</button>
           <div id="examples" hidden>
             <p id="grammar"></p>
             <h3>Example sentences</h3>
@@ -66,13 +72,21 @@
         </div>
       </aside>
     </main>
-    <dialog aria-labelledby="listTitle">
+    <dialog id="wordList" aria-labelledby="listTitle">
       <div class="navigation">
         <h2 id="listTitle">Word list</h2>
         <button id="close" aria-label="Close word list" data-icon="close"></button>
       </div>
       <input type="search" placeholder="Search in German or English" aria-label="Search in German or English" autofocus>
       <div id="entries"></div>
+    </dialog>
+    <dialog id="synonymMap" aria-labelledby="mapTitle" aria-describedby="mapHint">
+      <div class="navigation">
+        <h2 id="mapTitle">Synonym map</h2>
+        <button id="closeMap" data-icon="close" aria-label="Close synonym map" autofocus></button>
+      </div>
+      <p id="mapHint">Follow a branch up to three steps. Each label describes the link to the previous word.</p>
+      <div class="synonym-graph" tabindex="0" role="region" aria-label="Word connections"></div>
     </dialog>
     <p id="notice" role="alert" hidden></p>
     <script type="module" src="./main.js"></script>

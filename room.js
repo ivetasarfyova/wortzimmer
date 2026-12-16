@@ -54,12 +54,12 @@ function panel(g, map, x, y, z, w, h) {
   return mesh(g, new T.PlaneGeometry(w, h), mat, x, y, z)
 }
 
-function architecture(root) {
+export function shell(root, floorTint = 0xffffff) {
   const floor = group(root, 'floor', 0, 0, 0)
   box(floor, 0xb0774e, 0, -0.14, 0, 5.86, 0.23, 5.86, 0.065)
   box(floor, birch, 0, -0.055, 0, 5.86, 0.095, 5.86, 0.032)
   const boards = panel(floor, parquet, 0, 0, 0, 5.82, 5.82)
-  boards.material = new T.MeshStandardMaterial({ map: parquet })
+  boards.material = new T.MeshStandardMaterial({ map: parquet, color: floorTint })
   boards.receiveShadow = true
   boards.rotation.x = -Math.PI / 2
   shade(root, 0, -0.265, 0, 10, 9, 0.38)
@@ -77,6 +77,11 @@ function architecture(root) {
     box(wall, white, 0, 0.066, 0.018, 5.6, 0.13, 0.036, 0.009)
     box(wall, 0xf7e8d5, 0, 2.94, -0.067, i % 2 ? 5.6 : 5.86, 0.035, 0.14, 0.012)
   }
+  return walls
+}
+
+function architecture(root) {
+  const walls = shell(root)
   const [back, left, front] = walls
   for (const s of [-1, 1]) {
     const eave = new T.Shape()
@@ -319,15 +324,28 @@ function office(root) {
   }
 }
 
+export { group, mesh, box, cyl, oval, shade, panel, plant }
+
+export function model(root, walls, highlights, orient) {
+  const objects = new Map()
+  root.traverse(obj => {
+    if (obj.name && !objects.has(obj.name)) objects.set(obj.name, obj)
+  })
+  return { root, walls, objects, highlights, orient }
+}
+
 export function buildRoom() {
   const root = new T.Group()
   const walls = architecture(root)
   lounge(root)
   decorations(root, walls[0])
   office(root)
-  const objects = new Map()
-  root.traverse(obj => {
-    if (obj.name && !objects.has(obj.name)) objects.set(obj.name, obj)
+  const highlights = ['sofa', 'picture', 'window', 'armchair', 'table', 'vase', 'chair', 'desk', 'door']
+  return model(root, walls, highlights, (controls, key) => {
+    if (key === 'door') controls.rotateLeft(Math.PI)
+    if (['monitor', 'laptop', 'mouse', 'cup', 'desk', 'shelf', 'vase', 'flower', 'lamp'].includes(key)) {
+      controls.rotateLeft(Math.PI / 3)
+    }
+    if (key === 'radiator') controls.rotateUp(0.59)
   })
-  return { root, walls, objects }
 }

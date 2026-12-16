@@ -1,5 +1,12 @@
 @font-face {
   font-family: Nunito;
+  src: url('@fontsource-variable/nunito-sans/files/nunito-sans-latin-ext-wght-normal.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+  unicode-range: U+0100-024F, U+1E00-1EFF;
+}
+@font-face {
+  font-family: Nunito;
   src: url('@fontsource-variable/nunito-sans/files/nunito-sans-latin-wght-normal.woff2') format('woff2');
   font-weight: 200 1000;
   font-display: swap;
@@ -47,6 +54,17 @@ header {
   gap: 32px;
 }
 .brand { display: flex; align-items: center; gap: 11px; font-size: 25px; font-weight: 900; letter-spacing: -.055em }
+nav { display: flex; padding: 3px; background: #eff3ee; border-radius: 14px }
+nav button {
+  flex: 1 0 auto;
+  flex-direction: column;
+  padding: 6px 15px;
+  font-size: 15px;
+  line-height: 1.35;
+  border-radius: 11px;
+}
+nav small { color: var(--muted); font-weight: 600 }
+nav [aria-pressed=true] { background: white; color: var(--green); box-shadow: 0 1px 5px #20392e24 }
 .progress { margin-left: auto; font-size: 14px; font-weight: 750 }
 progress {
   display: block;
@@ -104,6 +122,7 @@ h1 { font: 500 clamp(32px, 3.2vw, 58px)/1.15 Georgia, serif; letter-spacing: -.0
 }
 .pin:hover { background: #ffffff55 }
 .pin.selected { z-index: 1 }
+.pin.selected span { pointer-events: none }
 .pin.selected::before { width: 13px; height: 13px; background: #11795d; box-shadow: 0 0 0 6px #ffffff66 }
 .pin span, #tooltip {
   position: absolute;
@@ -193,7 +212,7 @@ aside { display: flex; align-items: center }
 .translation { padding-right: 46px }
 h2 { font-size: clamp(26px, 2.2vw, 36px); line-height: 1.15; letter-spacing: -.04em; font-weight: 850; overflow-wrap: anywhere }
 #word span { color: var(--green); font-weight: 700 }
-#english { margin-top: 4px; font-size: 19px; color: var(--muted) }
+#meaning { margin-top: 4px; font-size: 19px; color: var(--muted); overflow-wrap: anywhere }
 #speak {
   position: absolute;
   right: 0;
@@ -218,6 +237,15 @@ h2 { font-size: clamp(26px, 2.2vw, 36px); line-height: 1.15; letter-spacing: -.0
 }
 #details:hover { background: #0c5745 }
 #details[aria-expanded=true] svg { rotate: 180deg }
+#openMap {
+  width: 100%;
+  margin-top: 9px;
+  padding: 10px;
+  gap: 9px;
+  color: var(--green);
+  border: 1px solid #93b5a8;
+  border-radius: 13px;
+}
 .expanded .preview { display: none }
 #grammar { padding: 18px 0; font-size: 15px; color: var(--muted) }
 #grammar strong { color: var(--green) }
@@ -225,6 +253,64 @@ h2 { font-size: clamp(26px, 2.2vw, 36px); line-height: 1.15; letter-spacing: -.0
 #examples li { padding-top: 13px; margin-top: 13px; border-top: 1px solid var(--line) }
 #examples li p:first-child { font-weight: 730 }
 #examples li p + p { color: var(--muted); font-size: 15px; margin-top: 3px }
+#synonymMap { width: min(96vw, 1120px); max-height: 92dvh }
+#synonymMap[open] { display: flex; flex-direction: column }
+#synonymMap .navigation { margin-bottom: 6px }
+#closeMap { flex: none }
+#mapHint { color: var(--muted); font-size: 15px }
+.synonym-graph {
+  --gap: clamp(24px, 3.5vw, 48px);
+  --line: 2px solid #89b2a3;
+  container-type: inline-size;
+  overflow: auto;
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 18px;
+  background: radial-gradient(#dbe6de 1px, transparent 1px) 0 0 / 18px 18px #f6f9f5;
+}
+.synonym-graph:focus-visible { outline: 3px solid #daa02d }
+.synonym-graph ul { position: relative; list-style: none; padding: 0; margin: 0 }
+.synonym-graph li { position: relative; display: flex; align-items: center; padding: 5px 0 }
+.map-node {
+  flex: none;
+  width: calc((100cqw - 3 * var(--gap)) / 4);
+  padding: 12px 8px;
+  background: white;
+  border: 1px solid #d2e1d8;
+  text-align: center;
+  overflow-wrap: anywhere;
+  border-radius: 14px;
+  box-shadow: 0 5px 14px #18392d12;
+}
+.map-node small { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .09em; font-weight: 850 }
+.map-node strong { display: block; font-size: 17px; margin: 3px 0; hyphens: auto }
+.map-node span { color: var(--muted); font-size: 14px }
+.map-node[data-relation="Original"] { color: white; background: var(--green); --muted: #def3ea }
+.map-node[data-relation="Synonym"] { background: #e2f3e9; border-color: #a1cbb7 }
+.map-node[data-relation="Synonym"] small { color: var(--green) }
+.map-node[data-relation="Type"] small { color: #845508 }
+
+/* Each child list draws a fork from the parent to its first and last child. */
+.synonym-graph ul ul { padding-left: var(--gap) }
+.synonym-graph ul ul::before, .synonym-graph ul ul > li::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: calc(var(--gap) / 2);
+  border-top: var(--line);
+}
+.synonym-graph ul ul > li::before { left: calc(var(--gap) / -2) }
+.synonym-graph ul ul > li::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--gap) / -2);
+  top: 0;
+  bottom: 0;
+  border-left: var(--line);
+}
+.synonym-graph ul ul > li:first-child::after { top: 50% }
+.synonym-graph ul ul > li:last-child::after { bottom: 50% }
 dialog { width: min(94vw, 540px); max-height: 85dvh; padding: 26px }
 dialog::backdrop { background: #10251c60; backdrop-filter: blur(4px) }
 input { width: 100%; border: 1px solid #c6d0ca; padding: 13px; border-radius: 12px; margin-bottom: 14px }
@@ -238,6 +324,7 @@ input { width: 100%; border: 1px solid #c6d0ca; padding: 13px; border-radius: 12
   padding: 13px 10px;
   border-radius: 10px;
 }
+#entries span { overflow-wrap: anywhere }
 #entries span:nth-child(2) { color: var(--muted); font-weight: 500 }
 #entries [aria-current=true] { background: #edf4ef; color: var(--green) }
 #entries svg { color: var(--green) }
@@ -255,14 +342,30 @@ input { width: 100%; border: 1px solid #c6d0ca; padding: 13px; border-radius: 12
   .card { max-height: max(420px, calc(100dvh - 95px)) }
   .preview { height: 135px; margin-bottom: 16px }
 }
+@media (min-width: 801px) and (max-width: 1000px) {
+  header { gap: 12px; padding: 0 16px }
+  nav button { font-size: 14px; padding-inline: 8px }
+  #list { padding-inline: 10px }
+}
 @media (max-width: 800px) {
-  header { height: 64px; gap: 14px; padding: 0 16px }
+  #synonymMap { padding: 16px }
+  .synonym-graph { padding: 10px; margin-top: 12px; --gap: 20px }
+  .synonym-graph li { display: block; padding: 8px 0 0 }
+  .synonym-graph ul ul::before { display: none }
+  .synonym-graph ul ul > li::before { top: 32px }
+  .synonym-graph ul ul > li:first-child::after { top: 0 }
+  .synonym-graph ul ul > li:last-child::after { bottom: auto; height: 34px }
+  .map-node { width: 100%; text-align: left; padding: 8px 12px }
+  .map-node strong { margin: 0 }
+  header { flex-wrap: wrap; height: 116px; gap: 4px 12px; padding: 7px 14px }
+  nav { order: 1; width: 100% }
+  nav button { flex: 1; padding: 5px 0; font-size: clamp(13px, 3.6vw, 15px) }
   .brand { font-size: 21px; gap: 6px }
   .brand img { width: 27px }
   #list { padding: 8px 10px; gap: 6px; font-size: 14px }
   .progress { font-size: 11px }
   progress { width: 100%; margin-top: 3px }
-  main { display: flex; flex-direction: column; height: calc(100dvh - 64px); min-height: 630px; padding: 0 14px 14px; gap: 12px }
+  main { display: flex; flex-direction: column; height: calc(100dvh - 116px); min-height: 630px; padding: 0 14px 14px; gap: 12px }
   #stage { flex: 1; min-height: 386px }
   .heading { top: 12px; left: 6px }
   h1 { font-size: 29px }
@@ -279,14 +382,17 @@ input { width: 100%; border: 1px solid #c6d0ca; padding: 13px; border-radius: 12
   .card .navigation { margin-bottom: 8px }
   .summary { display: flex; align-items: center; gap: 12px }
   .preview { margin: 0; width: 24%; height: 66px; flex-shrink: 0; border-radius: 12px }
-  .translation { padding-right: 41px }
+  .translation { padding-right: 41px; min-width: 0 }
   h2 { font-size: 23px }
-  #english { margin-top: 1px; font-size: 16px }
+  #meaning { margin-top: 1px; font-size: 16px }
   #speak { width: 37px; height: 37px; top: 50%; translate: 0 -50% }
   #details { margin-top: 12px; padding: 11px }
   .expanded { max-height: 73dvh }
   main:has(.expanded) { height: auto }
   #notice { max-width: 85%; top: 25% }
+}
+@media (max-width: 420px) {
+  #list svg { display: none }
 }
 @media (max-width: 380px) {
   .progress { display: none }
