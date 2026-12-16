@@ -2,6 +2,8 @@ import { matchesWord, words as german } from './words.js'
 import { slovak } from './slovak.js'
 import { buildRoom } from './room.js'
 import { buildOmaRoom } from './oma.js'
+import { kitchenWords } from './kitchen-words.js'
+import { buildKitchen } from './kitchen.js'
 import { createViewer } from './viewer.js'
 
 const icons = {
@@ -41,6 +43,11 @@ const rooms = {
     language: 'Slovak', search: 'Search in Slovak or German', audio: 'audio/sk',
     words: slovak, build: buildOmaRoom, explored: new Set(),
   },
+  kitchen: {
+    title: 'Babkina kuchyňa', subtitle: 'Omas Küche', lang: 'sk', target: 'de',
+    language: 'Slovak', search: 'Search in Slovak or German', audio: 'audio/sk',
+    words: kitchenWords, build: buildKitchen, explored: new Set(),
+  },
 }
 const dialog = $('#wordList')
 const synonymMap = $('#synonymMap')
@@ -57,6 +64,7 @@ function switchRoom(id) {
     button.setAttribute('aria-pressed', String(button.dataset.room === id))
   }
   $('h1').textContent = room.title
+  $('#room').ariaLabel = `3D ${room.subtitle}. Select an object or choose a word from the word list.`
   $('.heading p').textContent = room.subtitle
   $('.heading p').lang = $('#meaning').lang = room.target
   $('h1').lang = $('#word').lang = pronunciation.lang = room.lang

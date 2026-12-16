@@ -51,7 +51,7 @@ header {
   background: #ffffffd9;
   border-bottom: 1px solid var(--line);
   padding: 0 var(--edge);
-  gap: 32px;
+  gap: 20px;
 }
 .brand { display: flex; align-items: center; gap: 11px; font-size: 25px; font-weight: 900; letter-spacing: -.055em }
 nav { display: flex; padding: 3px; background: #eff3ee; border-radius: 14px }
@@ -359,7 +359,8 @@ input { width: 100%; border: 1px solid #c6d0ca; padding: 13px; border-radius: 12
   .map-node strong { margin: 0 }
   header { flex-wrap: wrap; height: 116px; gap: 4px 12px; padding: 7px 14px }
   nav { order: 1; width: 100% }
-  nav button { flex: 1; padding: 5px 0; font-size: clamp(13px, 3.6vw, 15px) }
+  nav button { flex: 1 1 0; min-width: 0; padding: 5px 2px; font-size: clamp(11px, 3vw, 15px) }
+  nav small { font-size: clamp(9px, 2.5vw, 12px) }
   .brand { font-size: 21px; gap: 6px }
   .brand img { width: 27px }
   #list { padding: 8px 10px; gap: 6px; font-size: 14px }

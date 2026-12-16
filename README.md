@@ -1,6 +1,6 @@
 # Wortzimmer
 
-Wortzimmer teaches vocabulary through two interactive 3D living rooms. Choose
+Wortzimmer teaches vocabulary through three interactive 3D rooms. Choose
 a room at the top of the screen to switch lessons:
 
 - **Das Wohnzimmer** — learn 27 German nouns with articles and English translations.
@@ -8,8 +8,10 @@ a room at the top of the screen to switch lessons:
   translations. Start at the green sofa under the landscape and wall clock.
   Look for painted eggs on the coffee table, then rotate the room to find the
   glass cabinets and Christmas tree.
+- **Omas Küche** (*Babkina kuchyňa*) — learn 24 Slovak nouns with German
+  translations. Explore the kitchen cabinets, sink, dining table and baking items.
 
-Both rooms are simplified models based on real interiors. The app builds the
+The rooms are simplified models based on real interiors. The app builds the
 furniture and textures in code. It includes no people or reference photos.
 
 ## Features
@@ -20,7 +22,7 @@ furniture and textures in code. It includes no people or reference photos.
 - Hear local pronunciation audio in German or Slovak.
 - Review gender, plural forms, and three translated example sentences.
 - Follow synonyms, specific types, and related words up to three links from each room word.
-- Switch rooms without losing the current word or progress in either lesson until reload.
+- Switch rooms without losing the current word or progress in each lesson until reload.
 - Use the word list and vocabulary details without WebGL.
 
 ## Built with
@@ -75,8 +77,9 @@ in `dist`, and `npm run preview` to serve that build locally.
   from the start. No system voice or external speech service is required.
   The word list and examples work without WebGL.
 
-The word keys in [words.js](./words.js) and [slovak.js](./slovak.js) match
-selectable groups in [room.js](./room.js) and [oma.js](./oma.js), respectively.
+The word keys in [words.js](./words.js), [slovak.js](./slovak.js), and
+[kitchen-words.js](./kitchen-words.js) match selectable groups in
+[room.js](./room.js), [oma.js](./oma.js), and [kitchen.js](./kitchen.js), respectively.
 
 Pronunciations were generated locally with Piper's
 [German Thorsten high voice](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/high)

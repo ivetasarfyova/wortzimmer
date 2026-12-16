@@ -3,10 +3,13 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { matchesWord, words } from './words.js'
 import { slovak } from './slovak.js'
+import { kitchenWords } from './kitchen-words.js'
+
+const allSlovak = { ...slovak, ...kitchenWords }
 
 test('each word has a distinct, non-silent pronunciation in its room', () => {
   const clips = new Set()
-  const paths = [...Object.keys(words), ...Object.keys(slovak).map(key => `sk/${key}`)]
+  const paths = [...Object.keys(words), ...Object.keys(allSlovak).map(key => `sk/${key}`)]
   for (const key of paths) {
     const clip = readFileSync(new URL(`./public/audio/${key}.wav`, import.meta.url))
     assert.equal(clip.toString('ascii', 8, 12), 'WAVE', key)
@@ -38,7 +41,7 @@ test('every German noun includes a meaning, plural and three distinct translated
 })
 
 test('Slovak cards include Slovak grammar, German articles and three translated examples', () => {
-  for (const [key, { sk, de, gender, plural, examples }] of Object.entries(slovak)) {
+  for (const [key, { sk, de, gender, plural, examples }] of Object.entries(allSlovak)) {
     assert.match(sk, /^\p{Ll}/u, key)
     assert.match(de, /^(der|die|das) \p{Lu}/u, key)
     assert.ok(gender.trim() && plural.trim(), key)
@@ -51,7 +54,7 @@ test('Slovak cards include Slovak grammar, German articles and three translated 
 })
 
 test('each room word branches into distinct translated terms up to three links away', () => {
-  for (const word of [...Object.values(words), ...Object.values(slovak)]) {
+  for (const word of [...Object.values(words), ...Object.values(allSlovak)]) {
     const key = word.sk ?? word.de
     const seen = new Set([key])
     function visit({ links }, depth) {
@@ -83,5 +86,12 @@ test('Omas Wohnzimmer searches Slovak plurals, German translations and nested ma
   for (const query of ['rotopedy', 'heimtrainer', 'stacionárny', 'horský bicykel', 'mountainbike']) {
     assert.ok(matchesWord(slovak.bike, query), query)
     assert.ok(!matchesWord(slovak.chair, query), query)
+  }
+})
+
+test('Omas Küche searches Slovak and German, including nested kitchen terms', () => {
+  for (const query of ['chladničky', 'kühlschrank', 'gefrieren', 'mraznička']) {
+    assert.ok(matchesWord(kitchenWords.refrigerator, query), query)
+    assert.ok(!matchesWord(kitchenWords.chair, query), query)
   }
 })
