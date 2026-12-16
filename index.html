@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f8f2">
+    <title>Wortzimmer · Learn German in 3D</title>
+    <link rel="icon" href="./mark.svg">
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="./mark.svg" width="36" alt="">Wortzimmer</div>
+      <div class="progress">
+        <span id="count"></span>
+        <progress aria-label="Words explored"></progress>
+      </div>
+      <button id="list" data-icon="book">Word list</button>
+    </header>
+    <main>
+      <section id="stage" aria-label="Explore the room">
+        <div class="heading">
+          <h1 lang="de">Das Wohnzimmer</h1>
+          <p>The living room</p>
+        </div>
+        <div id="model">
+          <canvas id="room" aria-label="3D living room. Select an object or choose a word from the word list."></canvas>
+          <div id="pins"></div>
+          <div id="tooltip" lang="de" hidden></div>
+        </div>
+        <div class="controls">
+          <div class="toolbar">
+            <button data-action="left" aria-label="Rotate left" data-icon="left"></button>
+            <button data-action="right" aria-label="Rotate right" data-icon="right"></button>
+            <span></span>
+            <button data-action="out" aria-label="Zoom out" data-icon="minus"></button>
+            <button data-action="in" aria-label="Zoom in" data-icon="plus"></button>
+            <span></span>
+            <button data-action="reset" aria-label="Reset view" data-icon="reset"></button>
+          </div>
+          <p data-icon="drag">Drag to rotate <b>·</b> Select an object</p>
+        </div>
+      </section>
+      <aside aria-label="Word card">
+        <div class="card">
+          <div class="navigation">
+            <span id="position"></span>
+            <button id="prev" data-icon="prev" aria-label="Previous word"></button>
+            <button id="next" data-icon="next" aria-label="Next word"></button>
+          </div>
+          <div class="summary">
+            <div class="preview"><canvas id="thumbnail" width="480" height="300"></canvas></div>
+            <div class="translation" aria-live="polite">
+              <h2 id="word" lang="de"></h2>
+              <p id="english"></p>
+            </div>
+            <button id="speak" data-icon="sound" aria-label="Hear German pronunciation"></button>
+          </div>
+          <p id="audioError" role="status" hidden></p>
+          <button id="details" aria-expanded="false" aria-controls="examples" data-icon="down"><span>More details</span></button>
+          <div id="examples" hidden>
+            <p id="grammar"></p>
+            <h3>Example sentences</h3>
+            <ol></ol>
+          </div>
+        </div>
+      </aside>
+    </main>
+    <dialog aria-labelledby="listTitle">
+      <div class="navigation">
+        <h2 id="listTitle">Word list</h2>
+        <button id="close" aria-label="Close word list" data-icon="close"></button>
+      </div>
+      <input type="search" placeholder="Search in German or English" aria-label="Search in German or English" autofocus>
+      <div id="entries"></div>
+    </dialog>
+    <p id="notice" role="alert" hidden></p>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
